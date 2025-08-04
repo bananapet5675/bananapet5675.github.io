@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoodMate</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f2f4f8;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    h1, h2 {
+      color: #3f51b5;
+    }
+    textarea, select, input[type="date"] {
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      padding: 8px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #3f51b5;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .entry {
+      background: #e8eaf6;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+    .entry span {
+      display: block;
+      margin-bottom: 5px;
+    }
+  </style>
+ </head>
+ <body>
+  <div class="container">
+   <h1>😊 MoodMate</h1><label for="date">วันที่:</label> <input type="date" id="date"> <label for="mood">วันนี้รู้สึกอย่างไร?</label> <select id="mood"> <option value="ดีใจ">ดีใจ</option> <option value="เศร้า">เศร้า</option> <option value="เฉยๆ">เฉยๆ</option> <option value="เครียด">เครียด</option> <option value="โกรธ">โกรธ</option> </select> <label for="note">เขียนบันทึก:</label> <textarea id="note" rows="4" placeholder="เขียนความรู้สึกเพิ่มเติม..."></textarea> <button onclick="saveMood()">บันทึก</button>
+   <h2>📅 อารมณ์ย้อนหลัง</h2>
+   <div id="history"></div>
+  </div>
+  <script>
+    function formatDateTH(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+
+    function saveMood() {
+      const mood = document.getElementById('mood').value;
+      const note = document.getElementById('note').value;
+      const dateInput = document.getElementById('date').value;
+
+      if (!dateInput) {
+        alert("กรุณาเลือกวันที่ก่อนบันทึกนะครับ 😊");
+        return;
+      }
+
+      const formattedDate = formatDateTH(dateInput);
+      const entry = { date: formattedDate, mood, note };
+
+      let history = JSON.parse(localStorage.getItem('moodHistory')) || [];
+      history.unshift(entry);
+      localStorage.setItem('moodHistory', JSON.stringify(history));
+
+      document.getElementById('note').value = '';
+      document.getElementById('date').value = '';
+      showHistory();
+    }
+
+    function showHistory() {
+      const history = JSON.parse(localStorage.getItem('moodHistory')) || [];
+      const container = document.getElementById('history');
+      container.innerHTML = '';
+
+      history.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        div.innerHTML = `<span><strong>วันที่:</strong> ${entry.date}</span>
+                         <span><strong>อารมณ์:</strong> ${entry.mood}</span>
+                         <span><strong>บันทึก:</strong> ${entry.note}</span>`;
+        container.appendChild(div);
+      });
+    }
+
+    window.onload = showHistory;
+  </script>
+ </body>
+</html>
